@@ -9,7 +9,7 @@
     <AssemblyName>VRoidTreesHateYou-Setup</AssemblyName>
     <RootNamespace>VRoidTreesHateYou.Installer</RootNamespace>
     <Product>VRoid Avatar for Trees Hate You - Setup</Product>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>

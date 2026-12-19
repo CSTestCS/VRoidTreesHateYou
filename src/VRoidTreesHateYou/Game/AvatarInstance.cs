@@ -150,13 +150,69 @@ namespace VRoidTreesHateYou.Game
             // ---- copy the animation in muscle space (keeps the avatar's own proportions)
             Source.Handler.GetHumanPose(ref _pose);
             _targetHandler.SetHumanPose(ref _pose);
-            // SetHumanPose places the hips relative to the avatar root; re-assert the root itself.
-            Avatar.transform.SetPositionAndRotation(poseRoot.position + poseRoot.up * _settings.VerticalOffset.Value, poseRoot.rotation);
+            // The pose's body position/rotation are not expressed in a frame we can rely on (they
+            // depend on the rigs' roots and parents), so place the pelvis explicitly.
+            AlignBody();
 
             if (!_headScaleMeasured) MeasureHeadScale();
             UpdateProps();
             _springs?.Update(Time.deltaTime, scale);
             UpdateBlink();
+        }
+
+        /// <summary>
+        /// Puts the avatar's pelvis where the game character's pelvis is and turns it the same way.
+        /// The pelvis frame is built from bone positions (legs and spine), so it doesn't depend on
+        /// how either rig's bones are oriented. The offset from the character's root is scaled by
+        /// the leg-length ratio, so the avatar's feet stay on the ground with its own leg length.
+        /// </summary>
+        private void AlignBody()
+        {
+            if (!_targetBones.TryGetValue(HumanBodyBones.Hips, out var tHips) || tHips == null) return;
+            if (!PelvisFrame(Source.Bones, out var sCenter, out var sRot, out var sLeg)) return;
+            if (!PelvisFrame(_targetBones, out _, out var tRot, out _)) return;
+
+            tHips.rotation = sRot * Quaternion.Inverse(tRot) * tHips.rotation;
+
+            if (!PelvisFrame(_targetBones, out var tCenter, out _, out var tLeg)) return;
+            float k = sLeg > 1e-5f ? tLeg / sLeg : 1f;
+            var poseRoot = Source.PoseRoot;
+            Vector3 desired = Avatar.transform.position + (sCenter - poseRoot.position) * k;
+            tHips.position += desired - tCenter;
+        }
+
+        private static bool PelvisFrame(Dictionary<HumanBodyBones, Transform> b, out Vector3 center, out Quaternion rotation, out float legLength)
+        {
+            center = Vector3.zero;
+            rotation = Quaternion.identity;
+            legLength = 0f;
+            if (!b.TryGetValue(HumanBodyBones.LeftUpperLeg, out var lul) || !b.TryGetValue(HumanBodyBones.RightUpperLeg, out var rul) ||
+                !b.TryGetValue(HumanBodyBones.LeftLowerLeg, out var lll) || !b.TryGetValue(HumanBodyBones.RightLowerLeg, out var rll) ||
+                !b.TryGetValue(HumanBodyBones.LeftFoot, out var lf) || !b.TryGetValue(HumanBodyBones.RightFoot, out var rf) ||
+                lul == null || rul == null || lll == null || rll == null || lf == null || rf == null)
+                return false;
+
+            center = (lul.position + rul.position) * 0.5f;
+            Vector3 right = rul.position - lul.position;
+
+            // "Up" towards the first spine bone that is clearly above the hip joints.
+            Vector3 up = Vector3.zero;
+            foreach (var bone in new[] { HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head })
+            {
+                if (!b.TryGetValue(bone, out var t) || t == null) continue;
+                up = t.position - center;
+                if (up.sqrMagnitude > right.sqrMagnitude * 0.04f) break;
+            }
+            if (right.sqrMagnitude < 1e-10f || up.sqrMagnitude < 1e-10f) return false;
+
+            Vector3 forward = Vector3.Cross(right, up);
+            if (forward.sqrMagnitude < 1e-10f) return false;
+            up = Vector3.Cross(forward, right);
+            rotation = Quaternion.LookRotation(forward, up);
+
+            legLength = 0.5f * (Vector3.Distance(lul.position, lll.position) + Vector3.Distance(lll.position, lf.position)
+                              + Vector3.Distance(rul.position, rll.position) + Vector3.Distance(rll.position, rf.position));
+            return true;
         }
 
         private bool AnyBodyRendererOn()
