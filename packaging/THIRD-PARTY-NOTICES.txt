@@ -1,0 +1,10 @@
+This package includes BepInEx 5 (https://github.com/BepInEx/BepInEx), the Unity mod loader,
+distributed unmodified under the GNU Lesser General Public License v2.1
+(https://github.com/BepInEx/BepInEx/blob/master/LICENSE). Its source code is available at the
+link above. BepInEx bundles HarmonyX, MonoMod and Mono.Cecil (MIT) and Unity Doorstop (LGPL-2.1).
+
+The VRoid avatar mod itself is MIT licensed. It contains no code from UniVRM; VRM files are read
+with its own loader following the VRM specification (https://github.com/vrm-c/vrm-specification).
+
+Trees Hate You is a game by Tykenn. This is an unofficial fan mod, not affiliated with or
+endorsed by the developer or by Pixiv (VRoid).
