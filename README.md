@@ -13,16 +13,25 @@ your own **VRoid Studio** avatar (`.vrm`).
 
 ## Install (players)
 
-Download a zip from the [Releases](../../releases) page.
+Download from the [Releases](../../releases) page.
 
-| Package | Use it when |
+**Windows: `VRoidTreesHateYou-x.y.z-Setup.exe`.** Double-click it and click **Install**. It finds
+the game in your Steam libraries and installs the BepInEx mod loader and the mod. Then click
+**Add avatar (.vrm)**, or drop a `.vrm` on the window. Run it again to switch avatars, update or
+uninstall. No command prompt and no scripts. The program is not code-signed, so Windows
+SmartScreen may ask you to click *More info → Run anyway*.
+
+![Setup window](docs/setup.png)
+
+Other downloads (manual install, all done in the file manager):
+
+| Package | Use |
 |---|---|
-| `VRoidTreesHateYou-x.y.z-Installer.zip` | **Recommended.** Windows: unzip and double-click `Install.bat`. It finds the game through Steam, installs BepInEx and the mod, and asks for your `.vrm`. Linux/Steam Deck: `./install.sh your-avatar.vrm`, then paste the printed Steam launch option. |
-| `VRoidTreesHateYou-x.y.z-Windows.zip` | Manual install: extract into the game folder (Steam > right-click the game > Manage > Browse local files). |
-| `VRoidTreesHateYou-x.y.z-Linux.zip` | Manual install for the native Linux build; set the launch option `./run_bepinex.sh %command%`. |
-| `VRoidTreesHateYou-x.y.z-PluginOnly.zip` | You already have BepInEx 5 installed. |
+| `…-Windows.zip` | Drag its contents into the game folder (Steam → right-click the game → Manage → Browse local files). |
+| `…-Linux.zip` | Native Linux / Steam Deck: extract into the game folder and set the Steam launch option `./run_bepinex.sh %command%`. |
+| `…-PluginOnly.zip` | You already have BepInEx 5. |
 
-Put avatars in `<game>/BepInEx/plugins/VRoidTreesHateYou/Avatars/`. Export them from VRoid Studio
+Avatars go in `<game>/BepInEx/plugins/VRoidTreesHateYou/Avatars/`. Export them from VRoid Studio
 with *Export > Export as VRM*.
 
 | Key | Action |
@@ -74,13 +83,15 @@ launch, and every option is documented inside it. The main options:
 ## Build from source
 
 ```bash
-./build.sh            # needs .NET SDK 8+, curl, zip; writes dist/*.zip
+./build.sh            # needs .NET SDK 8+, curl, zip; writes dist/ (Setup.exe + zips)
 dotnet run --project tests/GltfParserTests -c Release -- path/to/*.vrm   # parser checks
 ```
 
-The plugin targets `net472` and compiles against the `UnityEngine.Modules` reference assemblies
+The setup program (`src/Installer`) is a WinForms app for .NET Framework 4.7.2, which is built
+into Windows 10/11, with BepInEx and the plugin embedded as resources. The plugin targets
+`net472` and compiles against the `UnityEngine.Modules` reference assemblies
 and `BepInEx.Core` 5.4 from NuGet. No game files are needed to build. GitHub Actions builds every
-push and attaches the zips to a release when a `v*` tag is pushed.
+push and attaches the files to a release when a `v*` tag is pushed.
 
 ## Status and limitations
 

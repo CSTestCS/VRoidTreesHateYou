@@ -33,10 +33,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: VRoidTreesHateYou
-          path: dist/*.zip
+          path: dist/*
 
       - name: Publish release (tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: dist/*

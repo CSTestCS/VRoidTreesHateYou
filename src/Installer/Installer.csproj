@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Windows setup program: a single .exe with BepInEx and the plugin embedded.
+       Targets .NET Framework 4.7.2, which ships with Windows 10 and 11, so nothing else is needed.
+       build.sh passes PayloadDir (folder holding bepinex_win.zip and plugin.zip). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>VRoidTreesHateYou-Setup</AssemblyName>
+    <RootNamespace>VRoidTreesHateYou.Installer</RootNamespace>
+    <Product>VRoid Avatar for Trees Hate You - Setup</Product>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <PayloadDir Condition="'$(PayloadDir)' == ''">$(MSBuildThisFileDirectory)../../build/payload</PayloadDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(PayloadDir)/bepinex_win.zip" LogicalName="bepinex_win.zip" />
+    <EmbeddedResource Include="$(PayloadDir)/plugin.zip" LogicalName="plugin.zip" />
+  </ItemGroup>
+
+</Project>
